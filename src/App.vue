@@ -25,6 +25,15 @@ function start(){if(!valid.value)return;match.value=startMatch(ids.value);next()
 function toggle(i:number){const at=picked.value.indexOf(i);if(at>=0)picked.value.splice(at,1);else if(picked.value.length<3)picked.value.push(i);}
 function fight(){if(!match.value||!hand.value||result.value)return;const enemy=ai(hand.value.enemy,visibility.value==='open-hand'?hand.value.player:null,match.value.terrain);result.value=play(match.value,hand.value,picked.value,enemy);match.value=result.value.match;}
 const symbols:Record<string,string>={bobo:'☕',bourgeoise:'👜',cycliste:'🚲',pigeon:'🐦',serveur:'🍽️',startup:'💻',controleur:'🎫',touriste:'📷',syndicaliste:'📢',livreur:'🛵',presse:'⌚',vtc:'🚕',rat:'🐀',escalator:'🚶',immo:'🏠',metro:'🚇',piste:'🚲',terrasse:'☕',chatelet:'Ⓜ',republique:'🏛️',montaigne:'💎',periph:'🚗',plages:'🏖️',gare:'🚉',travaux:'🚧',zone30:'30',rivoli:'🚦'};
+async function exportDeck(){
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.fillStyle='#f4efe4';ctx.fillRect(0,0,1080,1350);ctx.fillStyle='#173c50';ctx.fillRect(0,0,1080,220);
+ ctx.fillStyle='white';ctx.font='bold 48px sans-serif';ctx.fillText('MÉTRO, BOULOT, BASTON',50,75,980);
+ ctx.font='bold 64px sans-serif';ctx.fillText(deckName.value,50,165,980);
+ deck.value.forEach((c,i)=>{const x=40+(i%2)*510,y=250+Math.floor(i/2)*350;ctx.fillStyle=c.type==='terrain'?'#dce9d9':'#fffaf0';ctx.fillRect(x,y,490,325);ctx.strokeStyle='#173c50';ctx.lineWidth=3;ctx.strokeRect(x,y,490,325);ctx.fillStyle='#173c50';ctx.font='80px sans-serif';ctx.fillText(symbols[c.id]||'◆',x+25,y+105);ctx.font='bold 30px sans-serif';ctx.fillText(c.name,x+25,y+165,440);ctx.font='24px sans-serif';ctx.fillText(stats(c),x+25,y+210,440);const words=description(c).split(' ');let line='',yy=y+250;for(const w of words){if(ctx.measureText(line+' '+w).width>440){ctx.fillText(line,x+25,yy);yy+=28;line=w;}else line+=(line?' ':'')+w;}ctx.fillText(line,x+25,yy);});
+ const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='metro-boulot-baston.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function description(c:GameCard){return c.type==='character'?c.ability:c.effect;}
 function stats(c:GameCard){return c.type==='character'?'ATQ '+c.attack+' · PV '+c.hp+' · VIT '+c.speed:'TERRAIN';}
 function reset(){match.value=null;hand.value=null;result.value=null;}
@@ -33,7 +42,7 @@ function reset(){match.value=null;hand.value=null;result.value=null;}
 <header><small>LE JEU DE CARTES PARISIEN</small><h1>Métro, Boulot, Baston</h1></header>
 <main v-if="!match">
 <h2>Compose ton équipe</h2><label>Deck préconstruit <select @change="ids=[...presets[Number(($event.target as HTMLSelectElement).value)]!.ids];deckName=presets[Number(($event.target as HTMLSelectElement).value)]!.name"><option v-for="(p,i) in presets" :key="p.name" :value="i">{{p.name}}</option></select></label>
-<label>Nom du deck <input v-model="deckName" maxlength="80"></label><button :disabled="!valid" @click="share">Partager le deck</button><p class="share-status">{{shareStatus}}</p><p>{{ids.length}} / 6 cartes · une paire maximum</p>
+<label>Nom du deck <input v-model="deckName" maxlength="80"></label><button :disabled="!valid" @click="share">Partager le deck</button> <button :disabled="!valid" @click="exportDeck">Exporter en image</button><p class="share-status">{{shareStatus}}</p><p>{{ids.length}} / 6 cartes · une paire maximum</p>
 <div class="cards"><button v-for="(c,i) in deck" :key="i" class="card" @click="ids.splice(i,1)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>Retirer</span></button></div>
 <h3>Catalogue</h3><div class="cards"><button v-for="c in catalog" :key="c.id" class="card" :class="c.type" @click="add(c.id)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span></button></div>
 <label>Visibilité <select v-model="visibility"><option value="open-hand">Main ouverte</option><option value="open-deck">Deck ouvert</option><option value="closed">Main fermée</option></select></label>
