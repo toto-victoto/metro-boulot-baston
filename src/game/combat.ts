@@ -33,7 +33,7 @@ export function combat(a: readonly Character[], b: readonly Character[], terrain
   for(let i=0;i<q.length;i++){
    const f=q[i]!;
    if(f.hp>0)continue;
-   if(has(f,'pigeon')&&!f.revived&&terrain!=='gare'){f.revived=true;f.hp=2;log.push(f.card.name+' ressuscite');effect(log[log.length-1]!,f,f,'Résurrection · 2 PV','heal');continue;}
+   if((has(f,'pigeon')||has(f,'boss-pigeon')||has(f,'boss-roi'))&&!f.revived&&terrain!=='gare'){f.revived=true;f.hp=f.card.id==='boss-roi'?8:f.card.id==='boss-pigeon'?4:2;log.push(f.card.name+' ressuscite');effect(log[log.length-1]!,f,f,'Résurrection · '+f.hp+' PV','heal');continue;}
    const next=q[i+1];
    if(next&&has(f,'bobo')){next.attack+=2*bonus;effect(f.card.name+' transmet son attaque à '+next.card.name,f,next,'+'+2*bonus+' ATQ','buff');}
    if(next&&has(f,'bourgeoise')){next.maxHp+=3*bonus;next.hp+=3*bonus;effect(f.card.name+' protège '+next.card.name,f,next,'+'+3*bonus+' PV','buff');}
