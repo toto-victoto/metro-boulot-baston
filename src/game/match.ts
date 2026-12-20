@@ -27,6 +27,6 @@ export function ai(hand:GameCard[],opponent:GameCard[]|null,terrain:string):numb
 export function play(m:Match,h:ReturnType<typeof hands>,indices:number[],enemyIndices:number[]){
  if(matchResult(m.score))throw Error('Finished match');
  const a=select(h.player,indices),b=select(h.enemy,enemyIndices);
- const terrain=resolveTerrain(m.terrain,a,b);const result=combat(fighters(a),fighters(b),terrain);
+ const terrain=resolveTerrain(m.terrain,a,b);const result=combat(fighters(a),fighters(b),terrain,true);
  return {match:{player:consumeTerrains(m.player,a),enemy:consumeTerrains(m.enemy,b),terrain,score:scoreRound(m.score,result.winner)},result,a,b};
 }
