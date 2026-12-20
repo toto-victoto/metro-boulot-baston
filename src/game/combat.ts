@@ -1,7 +1,7 @@
 import type { Character } from './catalog';
 type Fighter = { key: string; card: Character; hp: number; maxHp: number; attack: number; speed: number; disabled: boolean; revived: boolean; attacks: number; entered: boolean; skip: boolean };
 export type FighterView = {key:string; id:string; name:string; hp:number; maxHp:number; attack:number; speed:number; disabled:boolean};
-export type CombatFrame = {a:FighterView[]; b:FighterView[]; message:string; actor?:string; target?:string; damage?:number; effect?:string; kind?:'buff'|'debuff'|'heal'|'ability'|'terrain'|'ko'|'attack'};
+export type CombatFrame = {initiative?:'a'|'b'|'both';a:FighterView[]; b:FighterView[]; message:string; actor?:string; target?:string; damage?:number; effect?:string; kind?:'buff'|'debuff'|'heal'|'ability'|'terrain'|'ko'|'attack'};
 export type CombatResult = { winner: 'a' | 'b' | 'draw'; turns: number; log: string[]; frames:CombatFrame[] };
 export function combat(a: readonly Character[], b: readonly Character[], terrain: string, replay=false): CombatResult {
  const log: string[] = [];
@@ -13,8 +13,10 @@ export function combat(a: readonly Character[], b: readonly Character[], terrain
  const x=make(a,'a'), y=make(b,'b');
  const frames:CombatFrame[]=[];
  const speed=(f:Fighter)=>terrain==='metro'?1:Math.max(1,terrain==='zone30'?Math.min(3,f.speed):f.speed);
+ const priority=(f:Fighter,g:Fighter)=>speed(f)-speed(g)||(terrain==='rivoli'?f.card.speed-g.card.speed:0)||Number(!f.disabled&&f.card.id==='presse')-Number(!g.disabled&&g.card.id==='presse');
+ const initiative=()=>{if(!x[0]||!y[0]||x[0].hp<=0||y[0].hp<=0)return undefined;const p=priority(x[0],y[0]);return p>0?'a' as const:p<0?'b' as const:'both' as const;};
  const view=(q:Fighter[]):FighterView[]=>q.map(f=>({key:f.key,id:f.card.id,name:f.card.name,hp:Math.max(0,f.hp),maxHp:f.maxHp,attack:f.attack,speed:speed(f),disabled:f.disabled}));
- const frame=(message:string,actor?:Fighter,target?:Fighter,damage?:number,effect?:string,kind?:CombatFrame['kind'])=>{if(replay)frames.push({a:view(x),b:view(y),message,actor:actor?.key,target:target?.key,damage,effect,kind});};
+ const frame=(message:string,actor?:Fighter,target?:Fighter,damage?:number,effect?:string,kind?:CombatFrame['kind'])=>{if(replay)frames.push({initiative:initiative(),a:view(x),b:view(y),message,actor:actor?.key,target:target?.key,damage,effect,kind});};
  frame('Les équipes entrent en jeu');
  const effect=(message:string,actor:Fighter|undefined,target:Fighter|undefined,label:string,kind:CombatFrame['kind']='ability')=>frame(message,actor,target,undefined,label,kind);
  effect('Terrain actif',undefined,undefined,'Terrain','terrain');
