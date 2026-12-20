@@ -46,14 +46,15 @@ async function exportDeck(){
  deck.value.forEach((c,i)=>{const x=40+(i%2)*510,y=250+Math.floor(i/2)*350;ctx.fillStyle=c.type==='terrain'?'#dce9d9':'#fffaf0';ctx.fillRect(x,y,490,325);ctx.strokeStyle='#173c50';ctx.lineWidth=3;ctx.strokeRect(x,y,490,325);ctx.fillStyle='#173c50';ctx.font='80px sans-serif';ctx.fillText(symbols[c.id]||'◆',x+25,y+105);ctx.font='bold 30px sans-serif';ctx.fillText(c.name,x+25,y+165,440);ctx.font='24px sans-serif';ctx.fillText(stats(c),x+25,y+210,440);const words=description(c).split(' ');let line='',yy=y+250;for(const w of words){if(ctx.measureText(line+' '+w).width>440){ctx.fillText(line,x+25,yy);yy+=28;line=w;}else line+=(line?' ':'')+w;}ctx.fillText(line,x+25,yy);});
  const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='metro-boulot-baston.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function description(c:GameCard){return c.type==='character'?c.ability:c.effect;}
-function stats(c:GameCard){return c.type==='character'?'ATQ '+c.attack+' · PV '+c.hp+' · VIT '+c.speed:'TERRAIN';}
+function statIcons(s:string){return s.replace(/\bATQ\b/g,'⚔️').replace(/\bPV\b/g,'❤️').replace(/\bVIT\b/g,'⚡');}
+function description(c:GameCard){return statIcons(c.type==='character'?c.ability:c.effect);}
+function stats(c:GameCard){return c.type==='character'?'⚔️ '+c.attack+' · ❤️ '+c.hp+' · ⚡ '+c.speed:'TERRAIN';}
 function reset(){inspected.value=null;stopTimer();match.value=null;hand.value=null;result.value=null;}
 </script>
 <template>
 <header><small>LE JEU DE CARTES PARISIEN</small><h1>Métro, Boulot, Baston</h1></header>
 <main v-if="!match">
-<h2>Compose ton équipe</h2><label>Deck préconstruit <select :value="presets.findIndex(p=>p.name===deckName&&p.ids.join()===ids.join())" @change="ids=[...presets[Number(($event.target as HTMLSelectElement).value)]!.ids];deckName=presets[Number(($event.target as HTMLSelectElement).value)]!.name"><option :value="-1" disabled>Deck personnalisé</option><option v-for="(p,i) in presets" :key="p.name" :value="i">{{p.name}}</option></select></label>
+<h2>Compose ton équipe</h2><p class="stat-legend">⚔️ Attaque · ❤️ Vie · ⚡ Vitesse</p><label>Deck préconstruit <select :value="presets.findIndex(p=>p.name===deckName&&p.ids.join()===ids.join())" @change="ids=[...presets[Number(($event.target as HTMLSelectElement).value)]!.ids];deckName=presets[Number(($event.target as HTMLSelectElement).value)]!.name"><option :value="-1" disabled>Deck personnalisé</option><option v-for="(p,i) in presets" :key="p.name" :value="i">{{p.name}}</option></select></label>
 <label>Nom du deck <input v-model="deckName" maxlength="80"></label><button :disabled="!valid" @click="share">Partager le deck</button> <button :disabled="!valid" @click="exportDeck">Exporter en image</button><p class="share-status">{{shareStatus}}</p><p>{{ids.length}} / 6 cartes · une paire maximum</p>
 <div class="cards"><button v-for="(c,i) in deck" :key="i" class="card" @click="ids.splice(i,1)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span><span>Retirer</span></button></div>
 <h3>Catalogue</h3><div class="cards"><button v-for="c in catalog" :key="c.id" class="card" :class="c.type" @click="add(c.id)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span></button></div>
@@ -62,10 +63,10 @@ function reset(){inspected.value=null;stopTimer();match.value=null;hand.value=nu
 </main>
 <main v-else>
 <div class="score"><button @click="reset">Quitter</button><strong>Toi {{result&&!replayDone?match.score[0]-(result.result.winner!=='b'?1:0):match.score[0]}} — {{result&&!replayDone?match.score[1]-(result.result.winner!=='a'?1:0):match.score[1]}} Paris</strong></div>
-<section class="terrain"><small>TERRAIN ACTIF</small><h2>{{terrain?.name}}</h2><p>{{terrain?.effect}}</p></section>
+<section class="terrain"><small>TERRAIN ACTIF</small><h2>{{terrain?.name}}</h2><p>{{statIcons(terrain?.effect??'')}}</p></section>
 <template v-if="hand && !result">
 <h3>Adversaire</h3><div v-if="visibility!=='closed'" class="cards hand-row"><article v-for="(c,i) in (visibility==='open-hand'?hand.enemy:match.enemy)" :key="i" class="card"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span></article></div><p v-else>Cartes cachées</p>
-<h3>Ta main</h3><p>Sélectionne jusqu'à trois cartes dans l'ordre souhaité.</p>
+<h3>Ta main</h3><p class="stat-legend">⚔️ Attaque · ❤️ Vie · ⚡ Vitesse</p><p>Sélectionne jusqu'à trois cartes dans l'ordre souhaité.</p>
 <div class="cards hand-row"><button v-for="(c,i) in hand.player" :key="i" class="card" :class="[c.type,{selected:picked.includes(i)}]" @click="toggle(i)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span><b v-if="picked.includes(i)">Position {{picked.indexOf(i)+1}}</b></button></div>
 <p>{{picked.map(i=>hand!.player[i]!.name).join(' → ') || 'Aucune carte sélectionnée'}}</p><button class="primary" @click="fight">Révéler et combattre</button>
 </template>
@@ -77,10 +78,10 @@ function reset(){inspected.value=null;stopTimer();match.value=null;hand.value=nu
 <div class="team-label">{{side==='a'?'Toi':'Paris'}}</div>
 <TransitionGroup name="fighter" tag="div" class="fighters">
 <article tabindex="0" role="button" @click="inspect(f.id)" @keydown.enter="inspect(f.id)" v-for="(f,i) in frame[side]" :key="f.key" class="fighter" :class="{front:i===0,attacking:frame.actor===f.key&&frame.kind==='attack',hit:frame.target===f.key&&frame.kind==='attack',ko:f.hp===0,casting:frame.actor===f.key&&frame.kind!=='attack',['effect-'+frame.kind]:frame.target===f.key}">
-<span class="fighter-icon">{{symbols[f.id]}}</span><strong>{{f.name}}</strong><div class="fighter-stats"><span>⚔ {{f.attack}}</span><span>♥ {{f.hp}}</span></div><div class="hp-track"><div :style="{width:100*f.hp/f.maxHp+'%'}"></div></div><small>VIT {{f.speed}} {{f.disabled?' · Neutralisé':''}}</small><span v-if="frame.target===f.key&&frame.effect" :key="step" class="damage-number" :class="frame.kind">{{frame.effect}}</span>
+<span class="fighter-icon">{{symbols[f.id]}}</span><strong>{{f.name}}</strong><div class="fighter-stats"><span title="Attaque">⚔️ {{f.attack}}</span><span title="Points de vie">❤️ {{f.hp}}</span><span title="Vitesse">⚡ {{f.speed}}</span></div><div class="hp-track"><div :style="{width:100*f.hp/f.maxHp+'%'}"></div></div><small v-if="f.disabled">Neutralisé</small><span v-if="frame.target===f.key&&frame.effect" :key="step" class="damage-number" :class="frame.kind">{{statIcons(frame.effect)}}</span>
 </article>
 </TransitionGroup></div></div>
-<p class="combat-message" :class="frame.kind" aria-live="polite"><b v-if="frame.effect">{{frame.effect}} · </b>{{frame.message}}</p><progress :value="step" :max="Math.max(1,result.result.frames.length-1)"></progress>
+<p class="stat-legend">⚡ Le plus rapide frappe en premier. Un K.O. ne riposte pas, sauf attaque simultanée.</p><p class="combat-message" :class="frame.kind" aria-live="polite"><b v-if="frame.effect">{{statIcons(frame.effect)}} · </b>{{frame.message}}</p><progress :value="step" :max="Math.max(1,result.result.frames.length-1)"></progress>
 </section>
 <section class="battle-reference"><h3>Capacités des cartes révélées</h3><p>Touche un personnage pour consulter sa fiche et mettre le combat en pause.</p><div v-for="side in (['a','b'] as const)" :key="side"><h4>{{side==='a'?'Toi':'Paris'}}</h4><div class="reference-row"><button v-for="(c,i) in result[side]" :key="i" @click="inspect(c.id)"><strong>{{symbols[c.id]}} {{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span></button></div></div></section>
 <template v-if="replayDone"><h2>{{result.result.winner==='a'?'Manche gagnée':result.result.winner==='b'?'Manche perdue':'Égalité'}}</h2><p>Toi : {{result.a.map(c=>c.name).join(' → ') || 'Aucune carte'}}</p><p>Paris : {{result.b.map(c=>c.name).join(' → ') || 'Aucune carte'}}</p><details><summary>Journal du combat</summary><ol><li v-for="(line,i) in result.result.log" :key="i">{{line}}</li></ol></details><h2 v-if="finished">{{finished==='a'?'Victoire !':finished==='b'?'Défaite':'Match nul'}}</h2><button class="primary" @click="finished?reset():next()">{{finished?'Retour aux decks':'Manche suivante'}}</button></template></template>
