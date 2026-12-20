@@ -23,3 +23,12 @@
 .terrain-arrival{animation:terrain-arrival .7s ease-out}
 @keyframes terrain-arrival{0%{transform:scale(.97);opacity:.5}60%{transform:scale(1.015)}100%{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.match-environment,.match-environment .arena,.match-environment .active-terrain{transition:none}.terrain-arrival{animation:none}}
+
+[data-affinity=transport]{--affinity:#365b80;--affinity-edge:#809ab4}
+[data-affinity=mobility]{--affinity:#426c35;--affinity-edge:#83aa77}
+[data-affinity=cafe]{--affinity:#875521;--affinity-edge:#bd9061}
+[data-affinity=luxury]{--affinity:#76508f;--affinity-edge:#a28ab8}
+[data-affinity=public]{--affinity:#78631d;--affinity-edge:#b7a24e}
+[data-affinity=chaos]{--affinity:#963e35;--affinity-edge:#b77c73}
+.card[data-affinity],.fighter[data-affinity],.reference-row button[data-affinity],.inspect-panel[data-affinity]{border-top:4px solid var(--affinity-edge)}
+.card[data-affinity]>strong,.fighter[data-affinity]>strong,.reference-row button[data-affinity]>strong,.inspect-panel[data-affinity]>h2{color:var(--affinity)}
