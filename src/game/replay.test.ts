@@ -15,3 +15,13 @@ describe('combat replay',()=>{
  expect(replay.frames[0]?.a.map(f=>f.key)).toEqual(['a0','a1']);
  });
 });
+
+it('records the source, target and amount of a death buff',()=>{
+ const replay=combat([get('bobo'),get('raleur')],[get('controleur')],'gare',true);
+ expect(replay.frames.some(f=>f.actor==='a0'&&f.target==='a1'&&f.effect==='+2 ATQ'&&f.kind==='buff')).toBe(true);
+});
+it('shows effective speed under terrain restrictions',()=>{
+ const replay=combat([get('cycliste')],[get('rat')],'metro',true);
+ expect(replay.frames[0]?.a[0]?.speed).toBe(1);
+ expect(replay.frames[0]?.b[0]?.speed).toBe(1);
+});
