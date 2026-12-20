@@ -76,9 +76,9 @@ export function combat(a: readonly Character[], b: readonly Character[], terrain
   if(!order&&terrain==='rivoli')order=f.card.speed-g.card.speed;
   if(!order){order=Number(has(f,'presse'))-Number(has(g,'presse'));if(order)effect('Parisien pressé : priorité',order>0?f:g,order>0?f:g,'Priorité','ability');}
   let af=false,ag=false;
-  if(order===0){af=strike(f,g,false);ag=strike(g,f,false);}
-  else if(order>0){af=strike(f,g,true);if(g.hp>0)ag=strike(g,f,false);}
-  else {ag=strike(g,f,true);if(f.hp>0)af=strike(f,g,false);}
+  if(order===0){effect('Vitesse égale : attaques simultanées',undefined,undefined,'Simultané','ability');af=strike(f,g,false);ag=strike(g,f,false);}
+  else if(order>0){af=strike(f,g,true);if(g.hp>0)ag=strike(g,f,false);else effect(g.card.name+' est K.O. avant de pouvoir riposter',f,g,'Pas de riposte','ko');}
+  else {ag=strike(g,f,true);if(f.hp>0)af=strike(f,g,false);else effect(f.card.name+' est K.O. avant de pouvoir riposter',g,f,'Pas de riposte','ko');}
   deaths(x);deaths(y);
   if(af&&y[0]!==g&&x[0]===f&&has(f,'rat')){const old=f.hp;heal(f,2);effect(f.card.name+' récupère des PV',f,f,'+'+(f.hp-old)+' PV','heal');}
   if(ag&&x[0]!==f&&y[0]===g&&has(g,'rat')){const old=g.hp;heal(g,2);effect(g.card.name+' récupère des PV',g,g,'+'+(g.hp-old)+' PV','heal');}
