@@ -8,3 +8,18 @@
 .fighter.priority{border-color:#b88416;box-shadow:0 0 0 2px #e8b44b}.initiative-tag{position:absolute;top:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#f6d675;color:#523b09;border-radius:5px;padding:2px 4px;font-size:.62rem;font-weight:800;z-index:2}.speed-priority{background:#f6d675;color:#523b09;border-radius:4px;padding:1px 3px}.arena-teams{padding-top:12px}.draw-deck{display:flex;align-items:center;gap:8px;font-size:.75rem;color:#52636b}.draw-deck span{display:grid;place-items:center;background:#173c50;color:#fff;border:2px solid #e8b44b;border-radius:5px;width:28px;height:36px;box-shadow:3px 3px #8c9da3;animation:deck-draw .55s ease-out}.drawing .card{animation:draw-card .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--draw-delay,0ms);transform-origin:left center}@keyframes draw-card{0%{opacity:0;transform:translateX(-28px) translateY(-12px) rotateY(85deg) scale(.8)}100%{opacity:1;transform:none}}@keyframes deck-draw{50%{transform:translateY(-4px) rotate(-8deg)}}@media(prefers-reduced-motion:reduce){.drawing .card,.draw-deck span{animation:none}}
 
 .ability-copy{display:flex;flex-direction:column;gap:3px;line-height:1.25}.ability-copy>strong{font-size:inherit;font-weight:800}.ability-copy>span{font-size:inherit}
+
+[data-theme=transport]{--place-bg:#c8d6e5;--place-edge:#809ab4}
+[data-theme=mobility]{--place-bg:#cce2c4;--place-edge:#83aa77}
+[data-theme=cafe]{--place-bg:#efd1ad;--place-edge:#bd9061}
+[data-theme=luxury]{--place-bg:#ddd0e9;--place-edge:#a28ab8}
+[data-theme=public]{--place-bg:#f3e7ad;--place-edge:#b7a24e}
+[data-theme=chaos]{--place-bg:#e8b9b4;--place-edge:#b77c73}
+.match-environment{background-color:var(--place-bg,#f4efe4);min-height:calc(100vh - 100px);transition:background-color .65s ease}
+.match-environment .active-terrain,.match-environment .arena{background-color:color-mix(in srgb,var(--place-bg,#e5e9d9) 72%,white);border:2px solid var(--place-edge,#aeb8a1);transition:background-color .65s,border-color .65s}
+.card[data-theme]{background:var(--place-bg,#fffaf0);border-color:var(--place-edge,#c9c1ae)}
+.card[data-theme] .portrait{background:color-mix(in srgb,var(--place-bg) 65%,white);border-color:var(--place-edge)}
+.card[data-theme].selected{border-color:#166b82}
+.terrain-arrival{animation:terrain-arrival .7s ease-out}
+@keyframes terrain-arrival{0%{transform:scale(.97);opacity:.5}60%{transform:scale(1.015)}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.match-environment,.match-environment .arena,.match-environment .active-terrain{transition:none}.terrain-arrival{animation:none}}
