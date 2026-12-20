@@ -16,14 +16,14 @@ export function openBooster(state:Adventure,random=Math.random):string[]{
 
 export const starterIds=['raleur','titi','joggeur','banlieusard','bourgeois','trottinetteur'];
 export const bosses:Character[]=[
- {id:'boss-pigeon',type:'character',name:'Le Pigeon obèse',attack:3,hp:13,speed:2,ability:'À sa mort · 1 fois : Résurrection avec 4 PV'},
- {id:'boss-roi',type:'character',name:'Le Roi des pigeons',attack:4,hp:18,speed:3,ability:'À sa mort · 1 fois : Résurrection avec 8 PV'}
+ {id:'boss-pigeon',type:'character',name:'Le Pigeon obèse',attack:2,hp:10,speed:2,ability:'À sa mort · 1 fois : Résurrection avec 4 PV'},
+ {id:'boss-roi',type:'character',name:'Le Roi des pigeons',attack:3,hp:15,speed:2,ability:'À sa mort · 1 fois : Résurrection avec 8 PV'}
 ];
 export const encounters=[
- {name:'Premiers pas',ids:['titi','bourgeois','banlieusard'],terrain:'neutral'},
- {name:'Les habitués du quartier',ids:['raleur','joggeur','trottinetteur','titi'],terrain:'neutral'},
- {name:'Le Pigeon obèse',ids:['boss-pigeon','titi'],terrain:'neutral'},
- {name:'Les pigeons de Paris',ids:['pigeon','pigeon','touriste','rat'],terrain:'neutral'},
+ {name:'Premiers pas',ids:['titi','joggeur'],terrain:'neutral'},
+ {name:'Les habitués du quartier',ids:['titi','banlieusard','joggeur'],terrain:'neutral'},
+ {name:'Le Pigeon obèse',ids:['boss-pigeon'],terrain:'neutral'},
+ {name:'Les pigeons de Paris',ids:['pigeon','touriste','rat'],terrain:'neutral'},
  {name:'Un dimanche à Paris Plages',ids:['titi','pigeon','touriste','banlieusard'],terrain:'plages'},
  {name:'Le Roi des pigeons',ids:['boss-roi'],terrain:'plages'}
 ];
