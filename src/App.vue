@@ -4,7 +4,7 @@ import {catalog,presets,terrains} from './game/catalog';
 import {validateDeck,matchResult,type Visibility} from './game/deck';
 import {fromIds,startMatch,hands,ai,play,type Match,type GameCard} from './game/match';
 const ids=ref<string[]>([...presets[0]!.ids]);
-const deckName=ref('Vélo, boulot, vélo');
+const deckName=ref(presets[0]!.name);
 const shareStatus=ref('');
 try { const raw=new URLSearchParams(location.hash.slice(1)).get('deck'); if(raw){const data=JSON.parse(raw);if(Array.isArray(data.ids)&&validateDeck(fromIds(data.ids))){ids.value=data.ids;deckName.value=String(data.name||'Deck partagé').slice(0,80);}}else{const data=JSON.parse(localStorage.getItem('mbb-deck')||'null');if(data&&validateDeck(fromIds(data.ids))){ids.value=data.ids;deckName.value=data.name;}} } catch {}
 function save(){try{localStorage.setItem('mbb-deck',JSON.stringify({ids:ids.value,name:deckName.value}));}catch{}}
@@ -34,7 +34,7 @@ function next(){stopTimer();if(!match.value)return;hand.value=hands(match.value)
 function start(){if(!valid.value)return;match.value=startMatch(ids.value);next();}
 function toggle(i:number){const at=picked.value.indexOf(i);if(at>=0)picked.value.splice(at,1);else if(picked.value.length<3)picked.value.push(i);}
 function fight(){if(!match.value||!hand.value||result.value)return;const enemy=ai(hand.value.enemy,visibility.value==='open-hand'?hand.value.player:null,match.value.terrain);result.value=play(match.value,hand.value,picked.value,enemy);match.value=result.value.match;restart();}
-const symbols:Record<string,string>={bobo:'☕',bourgeoise:'👜',cycliste:'🚲',pigeon:'🐦',serveur:'🍽️',startup:'💻',controleur:'🎫',touriste:'📷',syndicaliste:'📢',livreur:'🛵',presse:'⌚',vtc:'🚕',rat:'🐀',escalator:'🚶',immo:'🏠',metro:'🚇',piste:'🚲',terrasse:'☕',chatelet:'Ⓜ',republique:'🏛️',montaigne:'💎',periph:'🚗',plages:'🏖️',gare:'🚉',travaux:'🚧',zone30:'30',rivoli:'🚦'};
+const symbols:Record<string,string>={raleur:'😤',titi:'🧢',joggeur:'🏃',banlieusard:'🚆',bourgeois:'🎩',trottinetteur:'🛴',bobo:'☕',bourgeoise:'👜',cycliste:'🚲',pigeon:'🐦',serveur:'🍽️',startup:'💻',controleur:'🎫',touriste:'📷',syndicaliste:'📢',livreur:'🛵',presse:'⌚',vtc:'🚕',rat:'🐀',escalator:'🚶',immo:'🏠',metro:'🚇',piste:'🚲',terrasse:'☕',chatelet:'Ⓜ',republique:'🏛️',montaigne:'💎',periph:'🚗',plages:'🏖️',gare:'🚉',travaux:'🚧',zone30:'30',rivoli:'🚦'};
 async function exportDeck(){
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
  const ctx=canvas.getContext('2d');if(!ctx)return;
@@ -51,7 +51,7 @@ function reset(){stopTimer();match.value=null;hand.value=null;result.value=null;
 <template>
 <header><small>LE JEU DE CARTES PARISIEN</small><h1>Métro, Boulot, Baston</h1></header>
 <main v-if="!match">
-<h2>Compose ton équipe</h2><label>Deck préconstruit <select @change="ids=[...presets[Number(($event.target as HTMLSelectElement).value)]!.ids];deckName=presets[Number(($event.target as HTMLSelectElement).value)]!.name"><option v-for="(p,i) in presets" :key="p.name" :value="i">{{p.name}}</option></select></label>
+<h2>Compose ton équipe</h2><label>Deck préconstruit <select :value="presets.findIndex(p=>p.name===deckName&&p.ids.join()===ids.join())" @change="ids=[...presets[Number(($event.target as HTMLSelectElement).value)]!.ids];deckName=presets[Number(($event.target as HTMLSelectElement).value)]!.name"><option :value="-1" disabled>Deck personnalisé</option><option v-for="(p,i) in presets" :key="p.name" :value="i">{{p.name}}</option></select></label>
 <label>Nom du deck <input v-model="deckName" maxlength="80"></label><button :disabled="!valid" @click="share">Partager le deck</button> <button :disabled="!valid" @click="exportDeck">Exporter en image</button><p class="share-status">{{shareStatus}}</p><p>{{ids.length}} / 6 cartes · une paire maximum</p>
 <div class="cards"><button v-for="(c,i) in deck" :key="i" class="card" @click="ids.splice(i,1)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>Retirer</span></button></div>
 <h3>Catalogue</h3><div class="cards"><button v-for="c in catalog" :key="c.id" class="card" :class="c.type" @click="add(c.id)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span></button></div>
