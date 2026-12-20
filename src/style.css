@@ -41,3 +41,5 @@
 .family-filter button{background:#fffaf0;color:var(--affinity,#173c50);border:1px solid var(--affinity-edge,#c9c1ae);border-radius:20px;padding:5px 9px;font-size:.78rem}
 .family-filter button.active{background:var(--affinity,#173c50);color:white}
 .family-name{color:var(--affinity,#173c50);font-weight:bold}
+
+.fighter .fighter-ability{margin-top:5px;padding-top:4px;border-top:1px solid #d9cfba;font-size:clamp(.6rem,1.7vw,.78rem);line-height:1.2;gap:2px;overflow-wrap:normal;hyphens:auto}.fighter .fighter-ability strong{font-size:inherit}.fighter .ability-disabled{opacity:.55;text-decoration:line-through}.fighters{align-items:flex-start}
