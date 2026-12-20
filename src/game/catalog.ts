@@ -18,7 +18,13 @@ export const characters = [
  character('vtc','Le chauffeur VTC',4,6,2,'+1 ATQ par allié éliminé à son entrée.'),
  character('rat','Le rat du métro',2,5,4,'Récupère 2 PV après une élimination.'),
  character('escalator','Le bloqueur d’escalator',2,8,1,'Réduit la VIT adverse de 2 à son entrée.'),
- character('immo','L’agent immobilier',3,5,3,'Retire 1 PV à chaque adversaire au début de la manche.')
+ character('immo','L’agent immobilier',3,5,3,'Retire 1 PV à chaque adversaire au début de la manche.'),
+ character('raleur','Le Parisien râleur',5,10,1,'Sans capacité spéciale.'),
+ character('titi','Le Titi parisien',4,9,2,'Sans capacité spéciale.'),
+ character('joggeur','Le Joggeur',3,7,5,'Sans capacité spéciale.'),
+ character('banlieusard','Le Banlieusard',4,8,3,'Sans capacité spéciale.'),
+ character('bourgeois','Le Bourgeois',5,7,2,'Sans capacité spéciale.'),
+ character('trottinetteur','Le Trottinetteur',5,4,5,'Sans capacité spéciale.')
 ] as const;
 export const terrains = [
  terrain('metro','Métro bondé','VIT fixée à 1.'),
@@ -36,6 +42,7 @@ export const terrains = [
 ] as const;
 export const catalog = [...characters,...terrains];
 export const presets = [
+ {name:'Le Parisien moyen',ids:['raleur','banlieusard','bobo','pigeon','cycliste','metro']},
  {name:'Vélo, boulot, vélo',ids:['cycliste','cycliste','livreur','presse','controleur','piste']},
  {name:'Service minimum',ids:['syndicaliste','syndicaliste','serveur','escalator','controleur','periph']},
  {name:'Le Paris de la débrouille',ids:['pigeon','pigeon','rat','bourgeoise','syndicaliste','terrasse']},
