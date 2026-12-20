@@ -14,12 +14,14 @@ const match=ref<Match|null>(null);
 const hand=ref<ReturnType<typeof hands>|null>(null);
 const picked=ref<number[]>([]);
 const result=ref<ReturnType<typeof play>|null>(null);
+const inspected=ref<GameCard|null>(null);
+function inspect(id:string){inspected.value=catalog.find(c=>c.id===id)??null;if(result.value)paused.value=true;}
 const step=ref(0), paused=ref(false), rate=ref(1);
 const frame=computed(()=>result.value?.result.frames[step.value]);
 const replayDone=computed(()=>!result.value||step.value>=result.value.result.frames.length-1);
 let timer:ReturnType<typeof setTimeout>|undefined;
 function stopTimer(){if(timer!==undefined)clearTimeout(timer);timer=undefined;}
-function tick(){stopTimer();if(paused.value||replayDone.value)return;timer=setTimeout(()=>{step.value++;tick();},650/rate.value);}
+function tick(){stopTimer();if(paused.value||replayDone.value)return;timer=setTimeout(()=>{step.value++;tick();},(frame.value?.kind==='attack'?650:frame.value?.effect?950:450)/rate.value);}
 function restart(){step.value=0;paused.value=false;tick();}
 function skipReplay(){stopTimer();step.value=Math.max(0,(result.value?.result.frames.length??1)-1);}
 watch([paused,rate],tick);
@@ -46,14 +48,14 @@ async function exportDeck(){
 }
 function description(c:GameCard){return c.type==='character'?c.ability:c.effect;}
 function stats(c:GameCard){return c.type==='character'?'ATQ '+c.attack+' · PV '+c.hp+' · VIT '+c.speed:'TERRAIN';}
-function reset(){stopTimer();match.value=null;hand.value=null;result.value=null;}
+function reset(){inspected.value=null;stopTimer();match.value=null;hand.value=null;result.value=null;}
 </script>
 <template>
 <header><small>LE JEU DE CARTES PARISIEN</small><h1>Métro, Boulot, Baston</h1></header>
 <main v-if="!match">
 <h2>Compose ton équipe</h2><label>Deck préconstruit <select :value="presets.findIndex(p=>p.name===deckName&&p.ids.join()===ids.join())" @change="ids=[...presets[Number(($event.target as HTMLSelectElement).value)]!.ids];deckName=presets[Number(($event.target as HTMLSelectElement).value)]!.name"><option :value="-1" disabled>Deck personnalisé</option><option v-for="(p,i) in presets" :key="p.name" :value="i">{{p.name}}</option></select></label>
 <label>Nom du deck <input v-model="deckName" maxlength="80"></label><button :disabled="!valid" @click="share">Partager le deck</button> <button :disabled="!valid" @click="exportDeck">Exporter en image</button><p class="share-status">{{shareStatus}}</p><p>{{ids.length}} / 6 cartes · une paire maximum</p>
-<div class="cards"><button v-for="(c,i) in deck" :key="i" class="card" @click="ids.splice(i,1)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>Retirer</span></button></div>
+<div class="cards"><button v-for="(c,i) in deck" :key="i" class="card" @click="ids.splice(i,1)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span><span>Retirer</span></button></div>
 <h3>Catalogue</h3><div class="cards"><button v-for="c in catalog" :key="c.id" class="card" :class="c.type" @click="add(c.id)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span></button></div>
 <label>Visibilité <select v-model="visibility"><option value="open-hand">Main ouverte</option><option value="open-deck">Deck ouvert</option><option value="closed">Main fermée</option></select></label>
 <button class="primary" :disabled="!valid" @click="start">Jouer</button>
@@ -69,17 +71,19 @@ function reset(){stopTimer();match.value=null;hand.value=null;result.value=null;
 </template>
 <template v-if="result">
 <section v-if="frame" class="arena">
-<div class="replay-controls"><button @click="paused=!paused" :disabled="replayDone">{{paused?'Reprendre':'Pause'}}</button><button @click="restart">Rejouer</button><button @click="skipReplay">Passer</button><label>Vitesse <select v-model.number="rate"><option :value="0.5">×0,5</option><option :value="1">×1</option><option :value="2">×2</option><option :value="4">×4</option></select></label></div>
+<div class="replay-controls"><button @click="paused=!paused" :disabled="replayDone">{{paused?'Reprendre':'Pause'}}</button><button @click="restart">Rejouer</button><button @click="paused=true;step=Math.max(0,step-1)" :disabled="step===0">←</button><button @click="paused=true;step++" :disabled="replayDone">→</button><button @click="skipReplay">Passer</button><label>Vitesse <select v-model.number="rate"><option :value="0.5">×0,5</option><option :value="1">×1</option><option :value="2">×2</option><option :value="4">×4</option></select></label></div>
 <div class="arena-teams">
 <div v-for="side in (['a','b'] as const)" :key="side" class="team" :class="side">
 <div class="team-label">{{side==='a'?'Toi':'Paris'}}</div>
 <TransitionGroup name="fighter" tag="div" class="fighters">
-<article v-for="(f,i) in frame[side]" :key="f.key" class="fighter" :class="{front:i===0,attacking:frame.actor===f.key,hit:frame.target===f.key,ko:f.hp===0}">
-<span class="fighter-icon">{{symbols[f.id]}}</span><strong>{{f.name}}</strong><div class="fighter-stats"><span>⚔ {{f.attack}}</span><span>♥ {{f.hp}}</span></div><div class="hp-track"><div :style="{width:100*f.hp/f.maxHp+'%'}"></div></div><small>VIT {{f.speed}} {{f.disabled?' · Neutralisé':''}}</small><span v-if="frame.target===f.key" :key="step" class="damage-number">−{{frame.damage}}</span>
+<article tabindex="0" role="button" @click="inspect(f.id)" @keydown.enter="inspect(f.id)" v-for="(f,i) in frame[side]" :key="f.key" class="fighter" :class="{front:i===0,attacking:frame.actor===f.key&&frame.kind==='attack',hit:frame.target===f.key&&frame.kind==='attack',ko:f.hp===0,casting:frame.actor===f.key&&frame.kind!=='attack',['effect-'+frame.kind]:frame.target===f.key}">
+<span class="fighter-icon">{{symbols[f.id]}}</span><strong>{{f.name}}</strong><div class="fighter-stats"><span>⚔ {{f.attack}}</span><span>♥ {{f.hp}}</span></div><div class="hp-track"><div :style="{width:100*f.hp/f.maxHp+'%'}"></div></div><small>VIT {{f.speed}} {{f.disabled?' · Neutralisé':''}}</small><span v-if="frame.target===f.key&&frame.effect" :key="step" class="damage-number" :class="frame.kind">{{frame.effect}}</span>
 </article>
 </TransitionGroup></div></div>
-<p class="combat-message" aria-live="polite">{{frame.message}}</p><progress :value="step" :max="Math.max(1,result.result.frames.length-1)"></progress>
+<p class="combat-message" :class="frame.kind" aria-live="polite"><b v-if="frame.effect">{{frame.effect}} · </b>{{frame.message}}</p><progress :value="step" :max="Math.max(1,result.result.frames.length-1)"></progress>
 </section>
+<section class="battle-reference"><h3>Capacités des cartes révélées</h3><p>Touche un personnage pour consulter sa fiche et mettre le combat en pause.</p><div v-for="side in (['a','b'] as const)" :key="side"><h4>{{side==='a'?'Toi':'Paris'}}</h4><div class="reference-row"><button v-for="(c,i) in result[side]" :key="i" @click="inspect(c.id)"><strong>{{symbols[c.id]}} {{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span></button></div></div></section>
 <template v-if="replayDone"><h2>{{result.result.winner==='a'?'Manche gagnée':result.result.winner==='b'?'Manche perdue':'Égalité'}}</h2><p>Toi : {{result.a.map(c=>c.name).join(' → ') || 'Aucune carte'}}</p><p>Paris : {{result.b.map(c=>c.name).join(' → ') || 'Aucune carte'}}</p><details><summary>Journal du combat</summary><ol><li v-for="(line,i) in result.result.log" :key="i">{{line}}</li></ol></details><h2 v-if="finished">{{finished==='a'?'Victoire !':finished==='b'?'Défaite':'Match nul'}}</h2><button class="primary" @click="finished?reset():next()">{{finished?'Retour aux decks':'Manche suivante'}}</button></template></template>
 </main>
+<div v-if="inspected" class="inspect-overlay" @click.self="inspected=null"><section role="dialog" aria-modal="true" class="inspect-panel"><button @click="inspected=null">Fermer</button><h2>{{symbols[inspected.id]}} {{inspected.name}}</h2><p>{{stats(inspected)}}</p><h3>{{inspected.type==='character'?'Capacité':'Effet du terrain'}}</h3><p>{{description(inspected)}}</p><p v-if="result">Combat en pause : utilise Reprendre pour continuer.</p></section></div>
 </template>
