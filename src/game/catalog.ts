@@ -6,11 +6,11 @@ const terrain = (id: string,name: string,effect: string): Terrain => ({id,type:'
 export const characters = [
  character('bobo','Le bobo du 11e',3,5,3,'À sa mort : +2 ATQ au successeur'),
  character('bourgeoise','La bourgeoise du 16e',2,9,1,'À sa mort : +3 PV au successeur'),
- character('cycliste','Le cycliste militant',4,4,5,'Première attaque : +2 dégâts si frappe en premier'),
+ character('cycliste','Le cycliste militant',4,4,5,'Première attaque : −2 PV supplémentaires à l’adversaire si frappe en premier'),
  character('pigeon','Le pigeon parisien',1,4,4,'À sa mort · 1 fois : Résurrection avec 2 PV'),
  character('serveur','Le serveur blasé',3,6,3,'À son entrée : Neutralisation de la capacité adverse'),
  character('startup','Le startupper du Sentier',2,5,3,'Après chaque attaque : +1 ATQ à soi-même'),
- character('controleur','Le contrôleur RATP',5,5,2,'À son entrée : 2 dégâts à l’adversaire'),
+ character('controleur','Le contrôleur RATP',5,5,2,'À son entrée : −2 PV à l’adversaire'),
  character('touriste','Le touriste perdu',2,6,2,'À son entrée : Inversion des réserves adverses'),
  character('syndicaliste','Le syndicaliste',2,7,2,'Début du duel : Première attaque adverse bloquée'),
  character('livreur','Le livreur à vélo',3,4,5,'Début de manche · en tête : +2 ATQ à soi-même'),
