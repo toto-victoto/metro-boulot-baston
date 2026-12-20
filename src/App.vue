@@ -69,7 +69,7 @@ async function exportDeck(){
 }
 function statIcons(s:string){return s.replace(/\+(\d+) dégâts/g,'−$1 🥖 supplémentaires').replace(/(?<![\d+−-])(\d+) dégâts/g,'−$1 🥖').replace(/\bATQ\b/g,'🥊').replace(/\bPV\b/g,'🥖').replace(/\bVIT\b/g,'🚇');}
 function description(c:GameCard){return c.type==='character'&&c.ability==='Sans capacité spéciale.'?'':statIcons(c.type==='character'?c.ability:c.effect);}
-function trigger(s:string){return s.includes(' : ')?s.split(' : ')[0]:'';}
+function trigger(s:string){return s.includes(' : ')?(s.split(' : ')[0]??''):'';}
 function effectText(s:string){return s.includes(' : ')?s.slice(s.indexOf(' : ')+3):s;}
 function stats(c:GameCard){return c.type==='character'?'🥊 '+c.attack+' · 🥖 '+c.hp+' · 🚇 '+c.speed:'TERRAIN';}
 function reset(){inspected.value=null;stopTimer();match.value=null;hand.value=null;result.value=null;}
