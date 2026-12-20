@@ -13,6 +13,7 @@ const visibility=ref<Visibility>('open-hand');
 const match=ref<Match|null>(null);
 const hand=ref<ReturnType<typeof hands>|null>(null);
 const picked=ref<number[]>([]);
+const drawRound=ref(0);
 const result=ref<ReturnType<typeof play>|null>(null);
 const inspected=ref<GameCard|null>(null);
 function inspect(id:string){inspected.value=catalog.find(c=>c.id===id)??null;if(result.value)paused.value=true;}
@@ -32,7 +33,7 @@ const valid=computed(()=>validateDeck(deck.value));
 const finished=computed(()=>match.value?matchResult(match.value.score):null);
 const terrain=computed(()=>terrains.find(t=>t.id===match.value?.terrain));
 function add(id:string){if(ids.value.length>=6)return;const count=ids.value.filter(x=>x===id).length;if(count>=2||count===1&&new Set(ids.value).size!==ids.value.length)return;ids.value.push(id);}
-function next(){stopTimer();if(!match.value)return;hand.value=hands(match.value);picked.value=[];result.value=null;}
+function next(){stopTimer();if(!match.value)return;drawRound.value++;hand.value=hands(match.value);picked.value=[];result.value=null;}
 function start(){if(!valid.value)return;match.value=startMatch(ids.value);next();}
 function toggle(i:number){const at=picked.value.indexOf(i);if(at>=0)picked.value.splice(at,1);else if(picked.value.length<3)picked.value.push(i);}
 function fight(){if(!match.value||!hand.value||result.value)return;const enemy=ai(hand.value.enemy,visibility.value==='open-hand'?hand.value.player:null,match.value.terrain);result.value=play(match.value,hand.value,picked.value,enemy);match.value=result.value.match;restart();}
@@ -67,7 +68,7 @@ function reset(){inspected.value=null;stopTimer();match.value=null;hand.value=nu
 <template v-if="hand && !result">
 <h3>Adversaire</h3><div v-if="visibility!=='closed'" class="cards hand-row"><article v-for="(c,i) in (visibility==='open-hand'?hand.enemy:match.enemy)" :key="i" class="card"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span></article></div><p v-else>Cartes cachées</p>
 <h3>Ta main</h3><p class="stat-legend">⚔️ Attaque · ❤️ Vie · ⚡ Vitesse</p><p>Sélectionne jusqu'à trois cartes dans l'ordre souhaité.</p>
-<div class="cards hand-row"><button v-for="(c,i) in hand.player" :key="i" class="card" :class="[c.type,{selected:picked.includes(i)}]" @click="toggle(i)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span><b v-if="picked.includes(i)">Position {{picked.indexOf(i)+1}}</b></button></div>
+<div class="draw-deck" :key="drawRound" aria-hidden="true"><span>▤</span> Pioche · {{hand.player.length}} cartes</div><div class="cards hand-row drawing" :key="drawRound"><button v-for="(c,i) in hand.player" :key="i" :style="{'--draw-delay':i*110+'ms'}" class="card" :class="[c.type,{selected:picked.includes(i)}]" @click="toggle(i)"><span class="portrait" :data-card="c.id" aria-hidden="true">{{symbols[c.id] || '◆'}}</span><strong>{{c.name}}</strong><small>{{stats(c)}}</small><span>{{description(c)}}</span><b v-if="picked.includes(i)">Position {{picked.indexOf(i)+1}}</b></button></div>
 <p>{{picked.map(i=>hand!.player[i]!.name).join(' → ') || 'Aucune carte sélectionnée'}}</p><button class="primary" @click="fight">Révéler et combattre</button>
 </template>
 <template v-if="result">
@@ -77,8 +78,8 @@ function reset(){inspected.value=null;stopTimer();match.value=null;hand.value=nu
 <div v-for="side in (['a','b'] as const)" :key="side" class="team" :class="side">
 <div class="team-label">{{side==='a'?'Toi':'Paris'}}</div>
 <TransitionGroup name="fighter" tag="div" class="fighters">
-<article tabindex="0" role="button" @click="inspect(f.id)" @keydown.enter="inspect(f.id)" v-for="(f,i) in frame[side]" :key="f.key" class="fighter" :class="{front:i===0,attacking:frame.actor===f.key&&frame.kind==='attack',hit:frame.target===f.key&&frame.kind==='attack',ko:f.hp===0,casting:frame.actor===f.key&&frame.kind!=='attack',['effect-'+frame.kind]:frame.target===f.key}">
-<span class="fighter-icon">{{symbols[f.id]}}</span><strong>{{f.name}}</strong><div class="fighter-stats"><span title="Attaque">⚔️ {{f.attack}}</span><span title="Points de vie">❤️ {{f.hp}}</span><span title="Vitesse">⚡ {{f.speed}}</span></div><div class="hp-track"><div :style="{width:100*f.hp/f.maxHp+'%'}"></div></div><small v-if="f.disabled">Neutralisé</small><span v-if="frame.target===f.key&&frame.effect" :key="step" class="damage-number" :class="frame.kind">{{statIcons(frame.effect)}}</span>
+<article tabindex="0" role="button" @click="inspect(f.id)" @keydown.enter="inspect(f.id)" v-for="(f,i) in frame[side]" :key="f.key" class="fighter" :class="{front:i===0,priority:i===0&&(frame.initiative===side||frame.initiative==='both'),attacking:frame.actor===f.key&&frame.kind==='attack',hit:frame.target===f.key&&frame.kind==='attack',ko:f.hp===0,casting:frame.actor===f.key&&frame.kind!=='attack',['effect-'+frame.kind]:frame.target===f.key}">
+<span v-if="i===0&&(frame.initiative===side||frame.initiative==='both')" class="initiative-tag">{{frame.initiative==='both'?'⚡ Égalité':'⚡ Priorité'}}</span><span class="fighter-icon">{{symbols[f.id]}}</span><strong>{{f.name}}</strong><div class="fighter-stats"><span title="Attaque">⚔️ {{f.attack}}</span><span title="Points de vie">❤️ {{f.hp}}</span><span title="Vitesse" :class="{'speed-priority':i===0&&(frame.initiative===side||frame.initiative==='both')}">⚡ {{f.speed}}</span></div><div class="hp-track"><div :style="{width:100*f.hp/f.maxHp+'%'}"></div></div><small v-if="f.disabled">Neutralisé</small><span v-if="frame.target===f.key&&frame.effect" :key="step" class="damage-number" :class="frame.kind">{{statIcons(frame.effect)}}</span>
 </article>
 </TransitionGroup></div></div>
 <p class="stat-legend">⚡ Le plus rapide frappe en premier. Un K.O. ne riposte pas, sauf attaque simultanée.</p><p class="combat-message" :class="frame.kind" aria-live="polite"><b v-if="frame.effect">{{statIcons(frame.effect)}} · </b>{{frame.message}}</p><progress :value="step" :max="Math.max(1,result.result.frames.length-1)"></progress>
