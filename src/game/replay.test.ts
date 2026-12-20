@@ -25,3 +25,23 @@ it('shows effective speed under terrain restrictions',()=>{
  expect(replay.frames[0]?.a[0]?.speed).toBe(1);
  expect(replay.frames[0]?.b[0]?.speed).toBe(1);
 });
+
+describe('initiative',()=>{
+ const fast=get('trottinetteur'), slow=get('bobo');
+ for(const reversed of [false,true])it('prevents lethal retaliation on either side '+reversed,()=>{
+ const result=combat(reversed?[slow]:[fast],reversed?[fast]:[slow],'gare',true);
+ expect(result.winner).toBe(reversed?'b':'a');
+ expect(result.frames.filter(f=>f.kind==='attack')).toHaveLength(1);
+ expect(result.frames.some(f=>f.effect==='Pas de riposte')).toBe(true);
+ expect(result.frames.at(-1)?.[reversed?'b':'a'][0]?.hp).toBe(fast.hp);
+ });
+ it('allows retaliation when the slower fighter survives',()=>{
+ const result=combat([fast],[get('raleur')],'gare',true);
+ expect(result.frames.filter(f=>f.kind==='attack').slice(0,2).map(f=>f.actor)).toEqual(['a0','b0']);
+ });
+ it('allows simultaneous lethal strikes at equal effective speed',()=>{
+ const result=combat([fast],[{...slow,attack:5}],'metro',true);
+ expect(result.winner).toBe('draw');
+ expect(result.frames.filter(f=>f.kind==='attack')).toHaveLength(2);
+ });
+});
