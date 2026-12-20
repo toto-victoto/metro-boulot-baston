@@ -4,21 +4,21 @@ export type Terrain = Card & { type: 'terrain'; name: string; effect: string };
 const character = (id: string, name: string, attack: number, hp: number, speed: number, ability: string): Character => ({id,type:'character',name,attack,hp,speed,ability});
 const terrain = (id: string,name: string,effect: string): Terrain => ({id,type:'terrain',name,effect});
 export const characters = [
- character('bobo','Le bobo du 11e',3,5,3,'Donne +2 ATQ à son successeur en mourant.'),
- character('bourgeoise','La bourgeoise du 16e',2,9,1,'Donne +3 PV à son successeur en mourant.'),
- character('cycliste','Le cycliste militant',4,4,5,'Première attaque : +2 dégâts si premier à attaquer.'),
- character('pigeon','Le pigeon parisien',1,4,4,'Ressuscite une fois avec 2 PV.'),
- character('serveur','Le serveur blasé',3,6,3,'Neutralise la capacité adverse à son entrée.'),
- character('startup','Le startupper du Sentier',2,5,3,'Gagne +1 ATQ après chaque attaque.'),
- character('controleur','Le contrôleur RATP',5,5,2,'Inflige 2 dégâts à son entrée.'),
- character('touriste','Le touriste perdu',2,6,2,'Inverse les réserves adverses à son entrée.'),
- character('syndicaliste','Le syndicaliste',2,7,2,'Empêche la première attaque adverse du duel.'),
- character('livreur','Le livreur à vélo',3,4,5,'+2 ATQ en première position.'),
- character('presse','Le Parisien pressé',3,4,5,'Gagne les égalités de vitesse sauf contre lui-même.'),
- character('vtc','Le chauffeur VTC',4,6,2,'+1 ATQ par allié éliminé à son entrée.'),
- character('rat','Le rat du métro',2,5,4,'Récupère 2 PV après une élimination.'),
- character('escalator','Le bloqueur d’escalator',2,8,1,'Réduit la VIT adverse de 2 à son entrée.'),
- character('immo','L’agent immobilier',3,5,3,'Retire 1 PV à chaque adversaire au début de la manche.'),
+ character('bobo','Le bobo du 11e',3,5,3,'À sa mort : +2 ATQ au successeur'),
+ character('bourgeoise','La bourgeoise du 16e',2,9,1,'À sa mort : +3 PV au successeur'),
+ character('cycliste','Le cycliste militant',4,4,5,'Première attaque : +2 dégâts si frappe en premier'),
+ character('pigeon','Le pigeon parisien',1,4,4,'À sa mort · 1 fois : Résurrection avec 2 PV'),
+ character('serveur','Le serveur blasé',3,6,3,'À son entrée : Neutralisation de la capacité adverse'),
+ character('startup','Le startupper du Sentier',2,5,3,'Après chaque attaque : +1 ATQ à soi-même'),
+ character('controleur','Le contrôleur RATP',5,5,2,'À son entrée : 2 dégâts à l’adversaire'),
+ character('touriste','Le touriste perdu',2,6,2,'À son entrée : Inversion des réserves adverses'),
+ character('syndicaliste','Le syndicaliste',2,7,2,'Début du duel : Première attaque adverse bloquée'),
+ character('livreur','Le livreur à vélo',3,4,5,'Début de manche · en tête : +2 ATQ à soi-même'),
+ character('presse','Le Parisien pressé',3,4,5,'Égalité de vitesse : Priorité sauf contre un autre Parisien pressé'),
+ character('vtc','Le chauffeur VTC',4,6,2,'À son entrée : +1 ATQ par allié éliminé'),
+ character('rat','Le rat du métro',2,5,4,'Après une élimination : +2 PV à soi-même'),
+ character('escalator','Le bloqueur d’escalator',2,8,1,'À son entrée : −2 VIT à l’adversaire (min. 1)'),
+ character('immo','L’agent immobilier',3,5,3,'Début de manche : −1 PV à chaque adversaire'),
  character('raleur','Le Parisien râleur',5,10,1,'Sans capacité spéciale.'),
  character('titi','Le Titi parisien',4,9,2,'Sans capacité spéciale.'),
  character('joggeur','Le Joggeur',3,7,5,'Sans capacité spéciale.'),
@@ -27,18 +27,18 @@ export const characters = [
  character('trottinetteur','Le Trottinetteur',5,4,5,'Sans capacité spéciale.')
 ] as const;
 export const terrains = [
- terrain('metro','Métro bondé','VIT fixée à 1.'),
- terrain('piste','Piste cyclable','+1 ATQ aux personnages ayant au moins 4 VIT.'),
- terrain('terrasse','Terrasse chauffée','Récupère 1 PV après chaque attaque.'),
- terrain('chatelet','Châtelet–Les Halles','Inverse les réserves au début du combat.'),
- terrain('republique','Place de la République','+1 ATQ à tous.'),
- terrain('montaigne','Avenue Montaigne','Double les bonus de statistiques des capacités.'),
- terrain('periph','Périphérique à 18h','Désactive les capacités d’entrée.'),
- terrain('plages','Paris Plages','+2 PV à tous.'),
- terrain('gare','Gare du Nord','Désactive les résurrections.'),
- terrain('travaux','Travaux du Grand Paris','Le premier personnage de chaque équipe perd 2 PV.'),
- terrain('zone30','Zone 30','VIT plafonnée à 3.'),
- terrain('rivoli','Rue de Rivoli','En cas d’égalité de VIT effective, la VIT de base départage.')
+ terrain('metro','Métro bondé','Permanent : VIT de tous fixée à 1'),
+ terrain('piste','Piste cyclable','Début de manche : +1 ATQ aux personnages avec VIT ≥ 4'),
+ terrain('terrasse','Terrasse chauffée','Après chaque attaque : +1 PV à l’attaquant'),
+ terrain('chatelet','Châtelet–Les Halles','Début de manche : Inversion des réserves des deux équipes'),
+ terrain('republique','Place de la République','Début de manche : +1 ATQ à tous'),
+ terrain('montaigne','Avenue Montaigne','Permanent : Bonus de statistiques de certaines capacités ×2'),
+ terrain('periph','Périphérique à 18h','Permanent : Capacités d’entrée désactivées'),
+ terrain('plages','Paris Plages','Début de manche : +2 PV à tous'),
+ terrain('gare','Gare du Nord','Permanent : Résurrections désactivées'),
+ terrain('travaux','Travaux du Grand Paris','Début de manche : −2 PV au premier de chaque équipe'),
+ terrain('zone30','Zone 30','Permanent : VIT plafonnée à 3'),
+ terrain('rivoli','Rue de Rivoli','Égalité de vitesse effective : Priorité à la VIT de base la plus élevée')
 ] as const;
 export const catalog = [...characters,...terrains];
 export const presets = [
